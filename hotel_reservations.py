@@ -3,6 +3,7 @@
 import json
 import os
 
+
 class Utilidades:
     """Utilidades para manejar archivos."""
 
@@ -12,20 +13,20 @@ class Utilidades:
         if not os.path.exists(archivo):
             return []
         try:
-            with open(archivo, 'r', encoding='utf-8') as archivo:
-                return json.load(archivo)
+            with open(archivo, 'r', encoding='utf-8') as arch:
+                return json.load(arch)
         except json.JSONDecodeError:
             print(f"El archivo {archivo} contiene datos invalidos")
             return []
         except OSError as error:
-            print(f"Error {error} al leer el archivo {archivo}")
+            return f"Error {error} al leer el archivo {archivo}"
 
     @staticmethod
     def guardar_datos(archivo, datos):
         "Guardar datos en archivo JSON."
         try:
-            with open(archivo, 'w', encoding='utf-8') as archivo:
-                json.dump(datos, archivo, indent=4)
+            with open(archivo, 'w', encoding='utf-8') as arch:
+                json.dump(datos, arch, indent=4)
         except OSError as error:
             print(f"Error {error} al leer el archivo {archivo}")
 
@@ -55,7 +56,7 @@ class Hotel:
         nuevo_hotel = cls(id_hotel, nombre, ciudad, cuartos)
         hoteles.append(nuevo_hotel.diccionario())
         Utilidades.guardar_datos(cls.archivo, hoteles)
-        return nuevo_hotel        
+        return nuevo_hotel
 
     @classmethod
     def borrar_hotel(cls, id_hotel):
@@ -67,7 +68,8 @@ class Hotel:
         if len(hoteles) < cantidad_inicial:
             Utilidades.guardar_datos(cls.archivo, hoteles)
         else:
-            print(f"El hotel {id_hotel} no ha sido encontrado para elimimarlo.")
+            print(f"El hotel {id_hotel} no ha sido encontrado "
+                  f"para elimimarlo.")
 
     @classmethod
     def mostrar_info_hotel(cls, id_hotel):
@@ -111,18 +113,15 @@ class Reservacion:
     @classmethod
     def crear_reservacion(cls, id_reservacion, id_cliente, id_hotel):
         """Crear una reservación"""
-        if not Cliente.mostrar_info_cliente(id_cliente):
-            print("No se puede realizar la reservación porque el cliente no existe.")
+        reservaciones = Utilidades.cargar_datos(cls.archivo)
+        if any(res['id_reservacion'] == id_reservacion
+                for res in reservaciones):
+            print(f"La reservación {id_reservacion} ya existe.")
             return None
-        if Hotel.mostrar_info_hotel(id_hotel):
-            reservaciones = Utilidades.cargar_datos(cls.archivo)
-            nueva_reservacion = cls(id_reservacion, id_cliente, id_hotel)
-            reservaciones.append(nueva_reservacion.diccionario())
-            Utilidades.guardar_datos(cls.archivo, reservaciones)
-            return nueva_reservacion
-
-        print("Fallo al crear la reservación")
-        return None
+        nueva_reservacion = cls(id_reservacion, id_cliente, id_hotel)
+        reservaciones.append(nueva_reservacion.diccionario())
+        Utilidades.guardar_datos(cls.archivo, reservaciones)
+        return nueva_reservacion
 
     @classmethod
     def cancelar_reservacion(cls, id_reservacion):

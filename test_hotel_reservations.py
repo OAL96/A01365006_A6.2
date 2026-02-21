@@ -4,6 +4,7 @@ import unittest
 from unittest.mock import patch, mock_open
 from hotel_reservations import Hotel, Reservacion, Cliente, Utilidades
 
+
 class TestUtilidades(unittest.TestCase):
     """Test Cases de Utilidades para manejar archivos."""
 
@@ -45,8 +46,8 @@ class TestHotel(unittest.TestCase):
     @patch('hotel_reservations.Utilidades.cargar_datos')
     def test_mostrar_info_hotel(self, mock_cargar):
         """Test para mostrar información del hotel."""
-        mock_cargar.return_value = [{'id_hotel': '12AR', 
-                                     'nombre': 'Hotel B', 
+        mock_cargar.return_value = [{'id_hotel': '12AR',
+                                     'nombre': 'Hotel B',
                                      'ciudad': 'Toluca',
                                      'cuartos': 15}]
         info = Hotel.mostrar_info_hotel('12AR')
@@ -56,18 +57,18 @@ class TestHotel(unittest.TestCase):
     @patch('hotel_reservations.Utilidades.guardar_datos')
     def test_modificar_info_hotel(self, mock_guardar, mock_cargar):
         """Test para modificar información del hotel."""
-        mock_cargar.return_value = [{'id_hotel': '12AR', 
-                                     'nombre': 'Hotel B', 
+        mock_cargar.return_value = [{'id_hotel': '12AR',
+                                     'nombre': 'Hotel B',
                                      'ciudad': 'Toluca',
                                      'cuartos': 15}]
         Hotel.modificar_info_hotel('12AR', nombre='Hotel M')
         args, _ = mock_guardar.call_args
         self.assertEqual(args[1][0]['nombre'], 'Hotel M')
-        
-        
+
+
 class TestReservacion(unittest.TestCase):
     """Test Cases para la clase Reservacion."""
-    
+
     @patch('hotel_reservations.Utilidades.cargar_datos')
     @patch('hotel_reservations.Utilidades.guardar_datos')
     def test_crear_reservacion(self, mock_guardar, mock_cargar):
