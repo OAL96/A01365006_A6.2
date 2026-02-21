@@ -56,6 +56,7 @@ class Hotel:
         nuevo_hotel = cls(id_hotel, nombre, ciudad, cuartos)
         hoteles.append(nuevo_hotel.diccionario())
         Utilidades.guardar_datos(cls.archivo, hoteles)
+        print(f"Hotel {id_hotel} ha sido creado.")
         return nuevo_hotel
 
     @classmethod
@@ -67,6 +68,7 @@ class Hotel:
 
         if len(hoteles) < cantidad_inicial:
             Utilidades.guardar_datos(cls.archivo, hoteles)
+            print(f"El hotel {id_hotel} ha sido eliminado.")
         else:
             print(f"El hotel {id_hotel} no ha sido encontrado "
                   f"para elimimarlo.")
@@ -77,6 +79,7 @@ class Hotel:
         hoteles = Utilidades.cargar_datos(cls.archivo)
         for hotel in hoteles:
             if hotel['id_hotel'] == id_hotel:
+                print(f"Mostrando información de hotel {id_hotel}")
                 return hotel
         print(f"Hotel {id_hotel} no encontrado.")
         return None
@@ -93,6 +96,7 @@ class Hotel:
                 break
         if encontrado:
             Utilidades.guardar_datos(cls.archivo, hoteles)
+            print(f"El Hotel {id_hotel} ha sido modificado.")
         else:
             print(f"Hotel {id_hotel} no encontrado para modificar.")
 
@@ -121,6 +125,7 @@ class Reservacion:
         nueva_reservacion = cls(id_reservacion, id_cliente, id_hotel)
         reservaciones.append(nueva_reservacion.diccionario())
         Utilidades.guardar_datos(cls.archivo, reservaciones)
+        print(f"La reservación {id_reservacion} ha sido creada.")
         return nueva_reservacion
 
     @classmethod
@@ -128,15 +133,14 @@ class Reservacion:
         """Cancelar una reservación"""
         reservaciones = Utilidades.cargar_datos(cls.archivo)
         cancelacion = None
-
         for res in reservaciones:
             if res['id_reservacion'] == id_reservacion:
                 cancelacion = res
                 break
-
         if cancelacion:
             reservaciones.remove(cancelacion)
             Utilidades.guardar_datos(cls.archivo, reservaciones)
+            print(f"La reservación {id_reservacion} ha sido cancelada.")
         else:
             print(f"Reservacion {id_reservacion} no encontrada.")
 
@@ -164,6 +168,7 @@ class Cliente:
         nuevo_cliente = cls(id_cliente, nombre, telefono)
         clientes.append(nuevo_cliente.diccionario())
         Utilidades.guardar_datos(cls.archivo, clientes)
+        print(f"El cliente {id_cliente} ha sido creado.")
         return nuevo_cliente
 
     @classmethod
@@ -174,6 +179,7 @@ class Cliente:
         clientes = [c for c in clientes if c['id_cliente'] != id_cliente]
         if len(clientes) < cantidad:
             Utilidades.guardar_datos(cls.archivo, clientes)
+            print(f"El cliente {id_cliente} ha sido eliminado.")
         else:
             print(f"Cliente {id_cliente} no encontrado para eliminar.")
 
@@ -183,6 +189,7 @@ class Cliente:
         clientes = Utilidades.cargar_datos(cls.archivo)
         for cliente in clientes:
             if cliente['id_cliente'] == id_cliente:
+                print(f"Mostrando información del cliente {id_cliente}.")
                 return cliente
         print(f"Cliente {id_cliente} no encontrado.")
         return None
@@ -199,5 +206,6 @@ class Cliente:
                 break
         if encontrado:
             Utilidades.guardar_datos(cls.archivo, clientes)
+            print(f"El cliente {id_cliente} ha sido modificado.")
         else:
             print(f"Cliente {id_cliente} no encontrado para modificar.")
