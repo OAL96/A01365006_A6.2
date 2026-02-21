@@ -136,6 +136,15 @@ class TestCliente(unittest.TestCase):
         mock_guardar.assert_called()
 
     @patch('hotel_reservations.Utilidades.cargar_datos')
+    def test_crear_cliente_duplicado(self, mock_cargar):
+        """Test para crear una reservacion duplicada."""
+        mock_cargar.return_value = [{'id_cliente': 'C1',
+                                     'nomBre': 'Juan',
+                                     'telefono': '1234567'}]
+        c = Cliente.crear_cliente('C1', 'Paco', '2345678')
+        self.assertIsNone(c)
+
+    @patch('hotel_reservations.Utilidades.cargar_datos')
     @patch('hotel_reservations.Utilidades.guardar_datos')
     def test_borrar_cliente(self, mock_guardar, mock_cargar):
         """Test para eliminar un cliente."""
@@ -145,6 +154,12 @@ class TestCliente(unittest.TestCase):
         Cliente.borrar_cliente('C1')
         args, _ = mock_guardar.call_args
         self.assertEqual(args[1], [])
+
+    @patch('hotel_reservations.Utilidades.cargar_datos')
+    def test_borrar_cliente_no_encontrado(self, mock_cargar):
+        """Test para cancelar una reservación no encontrado."""
+        mock_cargar.return_value = []
+        Cliente.borrar_cliente('C4')
 
     @patch('hotel_reservations.Utilidades.cargar_datos')
     def test_mostrar_info_cliente(self, mock_cargar):
