@@ -35,6 +35,16 @@ class TestHotel(unittest.TestCase):
         mock_guardar.assert_called_once()
 
     @patch('hotel_reservations.Utilidades.cargar_datos')
+    def test_crear_hotel_duplicado(self, mock_cargar):
+        """Test para crear un hotel duplicado."""
+        mock_cargar.return_value = [{'id_hotel': '12AR',
+                                     'nombre': 'Hotel B',
+                                     'ciudad': 'Toluca',
+                                     'cuartos': 15}]
+        hotel = Hotel.crear_hotel('12AR', 'Hotel M', 'Guadalajara', 25)
+        self.assertIsNone(hotel)
+
+    @patch('hotel_reservations.Utilidades.cargar_datos')
     @patch('hotel_reservations.Utilidades.guardar_datos')
     def test_borrar_hotel(self, mock_guardar, mock_cargar):
         """Test para borrar un hotel."""
@@ -42,6 +52,12 @@ class TestHotel(unittest.TestCase):
         Hotel.borrar_hotel('12AR')
         args, _ = mock_guardar.call_args
         self.assertEqual(args[1], [])
+
+    @patch('hotel_reservations.Utilidades.cargar_datos')
+    def test_borrar_hotel_no_econtrado(self, mock_cargar):
+        """Test para borrar un hotel no existente."""
+        mock_cargar.return_value = []
+        Hotel.borrar_hotel('12ST')
 
     @patch('hotel_reservations.Utilidades.cargar_datos')
     def test_mostrar_info_hotel(self, mock_cargar):
@@ -74,10 +90,20 @@ class TestReservacion(unittest.TestCase):
     def test_crear_reservacion(self, mock_guardar, mock_cargar):
         """"Test para crear una reservación."""
         mock_cargar.return_value = []
-
         res = Reservacion.crear_reservacion('R1', 'C1', '12AR')
         self.assertIsNotNone(res)
         mock_guardar.assert_called()
+
+    @patch('hotel_reservations.Utilidades.cargar_datos')
+    def test_crear_reservacion_duplicada(self, mock_cargar):
+        """Test para crear una reservacion duplicada."""
+        mock_cargar.return_value = [{'id_reservacion': 'R1',
+                                     'id_cliente': 'C2',
+                                     'id_hotel': '12ST'}]
+        res = Reservacion.crear_reservacion('R1',
+                                            'C3',
+                                            '12DY')
+        self.assertIsNone(res)
 
     @patch('hotel_reservations.Utilidades.cargar_datos')
     @patch('hotel_reservations.Utilidades.guardar_datos')
@@ -87,9 +113,14 @@ class TestReservacion(unittest.TestCase):
             [{'id_reservacion': 'R1', 'id_hotel': '12AR'}],
             [{'id_hotel': '12AR', 'cuartos': 0}]
         ]
-
         Reservacion.cancelar_reservacion('R1')
         self.assertTrue(mock_guardar.called)
+
+    @patch('hotel_reservations.Utilidades.cargar_datos')
+    def test_cancelar_reservacion_no_encontrado(self, mock_cargar):
+        """Test para cancelar una reservación no encontrado."""
+        mock_cargar.return_value = []
+        Reservacion.cancelar_reservacion('R4')
 
 
 class TestCliente(unittest.TestCase):
